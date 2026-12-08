@@ -12,7 +12,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-24.04-arm
-    container: ghcr.io/couchmix/sdk:trixie
+    container: ghcr.io/couchmix/sdk:v1
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -29,7 +29,7 @@ You rarely write this by hand. `couchmix init` in a game's repository detects th
 
 ## The build container
 
-`ghcr.io/couchmix/sdk:trixie` has Debian trixie's development files for every library the console provides, a C and C++ toolchain, CMake, Ninja, and the `couchmix` CLI. On `ubuntu-24.04-arm` it builds natively. CMake picks up a toolchain file that links for the console's 16 KiB pages. For other build systems, link with `-Wl,-z,max-page-size=16384`. Jobs run as root in the container, so a build that needs another package can `apt-get install` it first.
+`ghcr.io/couchmix/sdk:v1` has Debian trixie's development files for every library the console provides, a C and C++ toolchain, CMake, Ninja, and the `couchmix` CLI. On `ubuntu-24.04-arm` it builds natively. CMake picks up a toolchain file that links for the console's 16 KiB pages. For other build systems, link with `-Wl,-z,max-page-size=16384`. Jobs run as root in the container, so a build that needs another package can `apt-get install` it first.
 
 The action is a Docker action that runs in the same image, so it can follow any Linux job, whatever built the game.
 

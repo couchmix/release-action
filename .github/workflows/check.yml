@@ -25,7 +25,7 @@ jobs:
           import re
           text = open("action.yml", encoding="utf-8").read()
           assert re.search(r"(?m)^  using: docker$", text), "not a Docker action"
-          assert "image: docker://ghcr.io/couchmix/sdk:trixie" in text
+          assert "image: docker://ghcr.io/couchmix/sdk:v1" in text
           assert re.search(r"(?m)^  entrypoint: couchmix$", text)
           assert re.search(r"(?m)^    - github-action$", text)
           for name in ("dir", "asset-name", "tag", "prerelease", "generate-notes", "token"):

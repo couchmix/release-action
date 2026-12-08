@@ -59,7 +59,7 @@ outputs:
 
 runs:
   using: docker
-  image: docker://ghcr.io/couchmix/sdk:trixie
+  image: docker://ghcr.io/couchmix/sdk:v1
   entrypoint: couchmix
   args:
     - github-action
