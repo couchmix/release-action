@@ -1,0 +1,36 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Lint the workflows
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+      - name: The action runs the SDK image's couchmix github-action
+        run: |
+          python3 - <<'EOF'
+          import re
+          text = open("action.yml", encoding="utf-8").read()
+          assert re.search(r"(?m)^  using: docker$", text), "not a Docker action"
+          assert "image: docker://ghcr.io/couchmix/sdk:trixie" in text
+          assert re.search(r"(?m)^  entrypoint: couchmix$", text)
+          assert re.search(r"(?m)^    - github-action$", text)
+          for name in ("dir", "asset-name", "tag", "prerelease", "generate-notes", "token"):
+              assert re.search(rf"(?m)^  {re.escape(name)}:$", text), f"no input {name}"
+          for name in ("tag", "prerelease", "url", "asset", "sha256"):
+              assert re.search(rf"(?m)^  {re.escape(name)}:$", text), f"no output {name}"
+          print("ok")
+          EOF

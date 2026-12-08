@@ -1,0 +1,65 @@
+name: Couchmix release
+description: Check a Linux ARM64 game for the Couchmix console, pack it, and publish it on its tag's GitHub Release.
+author: Couchmix
+branding:
+  icon: package
+  color: purple
+
+# A Docker action: `couchmix github-action` in the Couchmix SDK image,
+# which runs `couchmix release --upload` with these inputs. It checks the
+# game as the console does (ARM64 programs linked for 16 KiB pages,
+# couchmix.json, archive limits), packs it, creates a draft release,
+# uploads the asset and publishes it. Re-running a failed job finishes the
+# same release.
+
+inputs:
+  dir:
+    description: >-
+      The folder holding the built game, relative to the repository root
+      (the root itself by default). The root's couchmix.json and cover.png
+      (or .jpg) are added when the folder has none of its own.
+    required: false
+    default: .
+  asset-name:
+    description: >-
+      The release asset's file name (default: REPO-linux-arm64.tar.gz). It
+      must say linux-arm64 or aarch64 and end in .tar.gz.
+    required: false
+    default: ''
+  tag:
+    description: The tag to release, by default the tag this run was pushed for.
+    required: false
+    default: ''
+  prerelease:
+    description: >-
+      auto (a tag with a dash, such as v0.2.0-beta.1, is a pre-release,
+      which only players who opt in get), true or false.
+    required: false
+    default: auto
+  generate-notes:
+    description: Let GitHub write the release notes from the changes since the last release (true or false).
+    required: false
+    default: 'true'
+  token:
+    description: A token that can write this repository's releases (contents write).
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  tag:
+    description: The released tag.
+  prerelease:
+    description: Whether it was published as a pre-release (true or false).
+  url:
+    description: The GitHub Release's page.
+  asset:
+    description: The release asset's file name.
+  sha256:
+    description: The release asset's SHA-256, in hex.
+
+runs:
+  using: docker
+  image: docker://ghcr.io/couchmix/sdk:trixie
+  entrypoint: couchmix
+  args:
+    - github-action

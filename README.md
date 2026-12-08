@@ -1,0 +1,59 @@
+# Couchmix release action
+
+Publish a game for [Couchmix](https://github.com/couchmix/couchmix-launcher), the living-room console for native Linux ARM64 games. On a tag push, the action checks the built game as the console does, packs it as `REPO-linux-arm64.tar.gz`, and publishes it on the tag's GitHub Release, where consoles find and install it.
+
+```yaml
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04-arm
+    container: ghcr.io/couchmix/sdk:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          install -D -m 755 build/my-game dist/bin/my-game
+      - uses: couchmix/release-action@v1
+        with:
+          dir: dist
+```
+
+You rarely write this by hand. `couchmix init` in a game's repository detects the project (the Couchmix starter, CMake, Make, Rust, Go, Zig, Godot 4, Defold, .NET, or a ready-to-run folder) and writes a workflow like this one. `couchmix release v0.1.0` then tags the commit and pushes the tag. The [game guide](https://github.com/couchmix/couchmix-launcher/blob/main/docs/DEVELOPING.md#publish-on-github) covers the whole process.
+
+## The build container
+
+`ghcr.io/couchmix/sdk:trixie` has Debian trixie's development files for every library the console provides, a C and C++ toolchain, CMake, Ninja, and the `couchmix` CLI. On `ubuntu-24.04-arm` it builds natively. CMake picks up a toolchain file that links for the console's 16 KiB pages. For other build systems, link with `-Wl,-z,max-page-size=16384`. Jobs run as root in the container, so a build that needs another package can `apt-get install` it first.
+
+The action is a Docker action that runs in the same image, so it can follow any Linux job, whatever built the game.
+
+## Inputs
+
+| Input | Default | |
+|---|---|---|
+| `dir` | `.` | The folder holding the built game. The repository root's `couchmix.json` and `cover.png` (or `.jpg`) are added when the folder has none of its own. |
+| `asset-name` | `REPO-linux-arm64.tar.gz` | The asset's file name. It must say `linux-arm64` or `aarch64` and end in `.tar.gz`. |
+| `tag` | the pushed tag | The tag to release. |
+| `prerelease` | `auto` | `auto` publishes a tag with a dash, such as `v0.2.0-beta.1`, as a pre-release, which only players who opt in get. Or `true` or `false`. |
+| `generate-notes` | `true` | Let GitHub write the release notes from the changes since the last release. |
+| `token` | `github.token` | A token that can write the repository's releases. |
+
+## Outputs
+
+`tag`, `prerelease` (`true` or `false`), `url` (the release page), `asset` (the file name), and `sha256`.
+
+## What it checks
+
+The same things a console checks before it installs a game: every program is a Linux ARM64 executable or a `#!` script, native code is aligned for 16 KiB pages, `couchmix.json` is valid, there are no links outside the game, and the archive is within the console's 32,768-entry limit and GitHub's 2 GiB asset limit. A game that fails these is not published.
+
+A published asset is never replaced. Re-running a job that failed partway finishes the same release; shipping a different build takes a new version.
+
+## License
+
+MIT
