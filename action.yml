@@ -1,5 +1,5 @@
 name: Couchmix release
-description: Check a Linux ARM64 game for the Couchmix console, pack it, and publish it on its tag's GitHub Release.
+description: Check a Linux ARM64 or AMD64 game for the Couchmix console, pack it, and publish it on its tag's GitHub Release.
 author: Couchmix
 branding:
   icon: package
@@ -7,10 +7,10 @@ branding:
 
 # A Docker action: `couchmix github-action` in the Couchmix SDK image,
 # which runs `couchmix release --upload` with these inputs. It checks the
-# game as the console does (ARM64 programs linked for 16 KiB pages,
-# couchmix.json, archive limits), packs it, creates a draft release,
-# uploads the asset and publishes it. Re-running a failed job finishes the
-# same release.
+# game as the console does (target architecture ELF checks, ARM64 16 KiB
+# page alignment, couchmix.json, archive limits), packs it, creates a draft
+# release, uploads the asset and publishes it. Re-running a failed job
+# finishes the same release.
 
 inputs:
   dir:
@@ -20,10 +20,16 @@ inputs:
       (or .jpg) are added when the folder has none of its own.
     required: false
     default: .
+  arch:
+    description: >-
+      Target console architecture: auto (infer from built ELF files),
+      arm64, or amd64.
+    required: false
+    default: auto
   asset-name:
     description: >-
-      The release asset's file name (default: REPO-linux-arm64.tar.gz). It
-      must say linux-arm64 or aarch64 and end in .tar.gz.
+      The release asset's file name (default: REPO-linux-ARCH.tar.gz). It
+      must identify the target Linux architecture and end in .tar.gz.
     required: false
     default: ''
   tag:

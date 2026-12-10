@@ -28,8 +28,9 @@ jobs:
           assert "image: docker://ghcr.io/couchmix/sdk:v1" in text
           assert re.search(r"(?m)^  entrypoint: couchmix$", text)
           assert re.search(r"(?m)^    - github-action$", text)
-          for name in ("dir", "asset-name", "tag", "prerelease", "generate-notes", "token"):
+          for name in ("dir", "arch", "asset-name", "tag", "prerelease", "generate-notes", "token"):
               assert re.search(rf"(?m)^  {re.escape(name)}:$", text), f"no input {name}"
+          assert re.search(r"(?ms)^  arch:\n(?:    [^\n]+\n)*?    default: auto$", text), "arch default not auto"
           for name in ("tag", "prerelease", "url", "asset", "sha256"):
               assert re.search(rf"(?m)^  {re.escape(name)}:$", text), f"no output {name}"
           print("ok")
