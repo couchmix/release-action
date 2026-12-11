@@ -65,6 +65,10 @@ such as `v1.0.0`, run the action once per game and architecture on that tag.
 Select games explicitly in the workflow. The action never infers a game
 from the tag.
 
+For a portable web package, give the game an explicit HTML `entry` such
+as `"entry": "index.html"` and omit `exec` and `env`. Set `arch: web` in a
+single job to publish `<slug>-web.tar.gz`.
+
 ## The build container
 
 `ghcr.io/couchmix/sdk:v1` has Debian trixie's development files for every library the console provides, a C and C++ toolchain, CMake, Ninja, and the `couchmix` CLI. Its `linux/arm64` and `linux/amd64` variants build natively on `ubuntu-24.04-arm` and `ubuntu-24.04`, and each also includes a cross compiler and CMake toolchain file for the other architecture. On `linux/arm64`, CMake picks up a toolchain file that links for the Pi's 16 KiB pages; for other ARM64 build systems, link with `-Wl,-z,max-page-size=16384`. Jobs run as root in the container, so a build that needs another package can `apt-get install` it first.
@@ -77,7 +81,7 @@ The action is a Docker action that runs in the same image, so it can follow any 
 |---|---|---|
 | `game` | The sole entry or the game at the root | Game key in the repository's required `couchmix.json`. |
 | `dir` | The game's folder | Built game directory relative to the repository root. The selected manifest entry always wins. A missing cover is copied from the game's folder. |
-| `arch` | `auto` | Target console architecture: `auto` (infer from built ELF files), `arm64`, or `amd64`. |
+| `arch` | `auto` | Detect the target from the native binary or HTML entry, or specify `arm64`, `amd64`, or `web`. |
 | `tag` | the pushed tag | The tag to release. |
 | `prerelease` | `auto` | `auto` publishes a version with a dash, such as `v0.2.0-beta.1`, as a pre-release, which only players who opt in get. Or `true` or `false`. |
 | `generate-notes` | `true` | Let GitHub write the release notes from the changes since the last release. |

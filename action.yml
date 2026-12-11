@@ -1,5 +1,5 @@
 name: Couchmix release
-description: Check a Linux ARM64 or AMD64 game for the Couchmix console, pack it, and publish it on its tag's GitHub Release.
+description: Check a native or web game for the Couchmix console, pack it, and publish it on its tag's GitHub Release.
 author: Couchmix
 branding:
   icon: package
@@ -28,8 +28,8 @@ inputs:
     default: ''
   arch:
     description: >-
-      Target console architecture: auto (infer from built ELF files),
-      arm64, or amd64.
+      Release target. Use auto to detect a native binary or HTML entry,
+      or specify arm64, amd64, or web.
     required: false
     default: auto
   tag:
