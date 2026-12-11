@@ -28,10 +28,12 @@ jobs:
           assert "image: docker://ghcr.io/couchmix/sdk:v1" in text
           assert re.search(r"(?m)^  entrypoint: couchmix$", text)
           assert re.search(r"(?m)^    - github-action$", text)
-          for name in ("dir", "arch", "asset-name", "tag", "prerelease", "generate-notes", "token"):
-              assert re.search(rf"(?m)^  {re.escape(name)}:$", text), f"no input {name}"
-          assert re.search(r"(?ms)^  arch:\n(?:    [^\n]+\n)*?    default: auto$", text), "arch default not auto"
-          for name in ("tag", "prerelease", "url", "asset", "sha256"):
-              assert re.search(rf"(?m)^  {re.escape(name)}:$", text), f"no output {name}"
+          inputs, outputs = text.split("\ninputs:\n")[1].split("\noutputs:\n")
+          outputs = outputs.split("\nruns:\n")[0]
+          fields = re.compile(r"(?m)^  ([a-z0-9-]+):$")
+          assert set(fields.findall(inputs)) == {"dir", "arch", "game", "tag", "prerelease", "generate-notes", "token"}
+          assert set(fields.findall(outputs)) == {"tag", "prerelease", "url", "asset", "sha256"}
+          assert re.search(r"(?m)^  arch:\n(?:    [^\n]+\n)*?    default: auto$", inputs), "arch default not auto"
+          assert re.search(r"(?m)^  game:\n(?:    [^\n]+\n)*?    required: false$", inputs), "game must be optional"
           print("ok")
           EOF

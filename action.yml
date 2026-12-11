@@ -13,32 +13,32 @@ branding:
 # finishes the same release.
 
 inputs:
+  game:
+    description: >-
+      The game key in the repository's couchmix.json. Required when the
+      workflow cannot select a single game from the repository root.
+    required: false
+    default: ''
   dir:
     description: >-
-      The folder holding the built game, relative to the repository root
-      (the root itself by default). The root's couchmix.json and cover.png
-      (or .jpg) are added when the folder has none of its own.
+      Built game folder relative to the repository root. Defaults to the
+      selected game's folder. The action always uses the selected entry from
+      the root couchmix.json and adds the game's cover if needed.
     required: false
-    default: .
+    default: ''
   arch:
     description: >-
       Target console architecture: auto (infer from built ELF files),
       arm64, or amd64.
     required: false
     default: auto
-  asset-name:
-    description: >-
-      The release asset's file name (default: REPO-linux-ARCH.tar.gz). It
-      must identify the target Linux architecture and end in .tar.gz.
-    required: false
-    default: ''
   tag:
     description: The tag to release, by default the tag this run was pushed for.
     required: false
     default: ''
   prerelease:
     description: >-
-      auto (a tag with a dash, such as v0.2.0-beta.1, is a pre-release,
+      auto (a version with a dash, such as v0.2.0-beta.1, is a pre-release,
       which only players who opt in get), true or false.
     required: false
     default: auto
