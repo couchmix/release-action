@@ -1,6 +1,6 @@
 # Couchmix release action
 
-Publish a game for [Couchmix](https://github.com/couchmix/couchmix-launcher), the living-room console for native Linux ARM64 and AMD64 games. On a tag push, the action checks the built game as the console does, packs it as `SLUG-linux-ARCH.tar.gz`, and publishes it on the tag's GitHub Release, where each console selects its native build.
+Publish a game for [Couchmix](https://github.com/couchmix/couchmix), the living-room console for native Linux ARM64 and AMD64 games. On a tag push, the action checks the built game as the console does, packs it as `SLUG-linux-ARCH.tar.gz`, and publishes it on the tag's GitHub Release, where each console selects its native build.
 
 ```yaml
 name: Release
@@ -32,7 +32,7 @@ jobs:
           arch: ${{ matrix.arch }}
 ```
 
-You rarely write this by hand. `couchmix init` in a game's repository detects the project (the Couchmix starter, CMake, Make, Rust, Go, Zig, Godot 4, Defold, .NET, or a ready-to-run folder) and writes a workflow like this one. `couchmix release v0.1.0` then tags the commit and pushes the tag. The [game guide](https://github.com/couchmix/couchmix-launcher/blob/main/docs/DEVELOPING.md#publish-on-github) covers the whole process.
+You rarely write this by hand. `couchmix init` in a game's repository detects the project (the Couchmix starter, CMake, Make, Rust, Go, Zig, Godot 4, Defold, .NET, or a ready-to-run folder) and writes a workflow like this one. `couchmix release v0.1.0` then tags the commit and pushes the tag. The [game guide](https://developer.couchmix.gg/docs/publish/release/) covers the whole process.
 
 ## Releasing one game from a monorepo
 
