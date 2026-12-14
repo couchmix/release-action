@@ -1,6 +1,6 @@
 name: Couchmix release
 description: Check a native or web game for the Couchmix console, pack it, and publish it on its tag's GitHub Release.
-author: Couchmix
+author: Weldloop LLC
 branding:
   icon: package
   color: purple

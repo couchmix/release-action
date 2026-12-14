@@ -99,4 +99,4 @@ A published asset is never replaced. Concurrent matrix jobs safely attach their 
 
 ## License
 
-MIT
+[MIT](LICENSE). Couchmix and the Couchmix logo are trademarks of Weldloop LLC.
